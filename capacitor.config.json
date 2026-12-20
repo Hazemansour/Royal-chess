@@ -1,0 +1,6 @@
+{
+  "appId": "com.royal.chess",
+  "appName": "Royal Chess",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
