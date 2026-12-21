@@ -1,0 +1,48 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Unpack game files
+        run: |
+          mkdir -p www
+          unzip -q www.zip -d www
+          mkdir -p www/assets/pieces/cburnett www/data
+          if [ -f pieces.zip ]; then unzip -qoj pieces.zip -d www/assets/pieces/cburnett; fi
+          if [ -f puzzles.json ]; then cp puzzles.json www/data/puzzles.json; fi
+      - name: Build puzzle database (Lichess, ~30k puzzles)
+        continue-on-error: true
+        run: |
+          python3 -m pip install --break-system-packages zstandard
+          curl -fsSL -o lichess_db_puzzle.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
+          python3 build_puzzles.py lichess_db_puzzle.csv.zst www/data/puzzles.json
+          rm -f lichess_db_puzzle.csv.zst
+      - name: Install dependencies
+        run: npm install
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Apply app icon
+        run: |
+          if [ -f icons.zip ]; then unzip -qo icons.zip -d android/app/src/main/res; fi
+      - name: Sync web files
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: royal-chess-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
