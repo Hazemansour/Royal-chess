@@ -2,5 +2,12 @@
   "appId": "com.royal.chess",
   "appName": "Royal Chess",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "backgroundColor": "#0a1411",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "plugins": {
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0a1411", "overlaysWebView": false }
+  }
 }
